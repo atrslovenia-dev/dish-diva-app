@@ -646,11 +646,11 @@ const VRGallery = ({ className = "" }: VRGalleryProps) => {
     <GalleryConfigContext.Provider value={config}>
       <div ref={containerRef} className={`relative w-full h-full ${className}`}>
         <SafeGalleryCanvas
-          dpr={[1, 1.5]}
+          dpr={1}
           frameloop={visible ? "always" : "demand"}
           camera={{ position: [config.mobile ? 1.35 : 1.8, 1.55, config.mobile ? 4.8 : 4.7], fov: config.fov }}
           gl={{
-            antialias: true,
+            antialias: false,
             powerPreference: "default",
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.05,

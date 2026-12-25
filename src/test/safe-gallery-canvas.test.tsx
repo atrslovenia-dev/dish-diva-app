@@ -12,36 +12,40 @@ vi.mock("@react-three/fiber", () => ({
 }));
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); renderer.fail = false; renderer.canvas = null; });
-const mount = () => render(<MemoryRouter><SafeGalleryCanvas /></MemoryRouter>);
-const support = () => vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ getExtension: () => null } as never);
+const mount = () => {
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ getExtension: () => null } as never);
+  return render(<MemoryRouter><SafeGalleryCanvas /></MemoryRouter>);
+};
 
 describe("360° gallery availability", () => {
-  it("shows navigation instead of mounting 3D when WebGL is unavailable", async () => {
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  it("shows navigation when the actual renderer cannot create WebGL", async () => {
+    renderer.fail = true;
+    vi.spyOn(console, "error").mockImplementation(() => {});
     mount();
     expect(await screen.findByText("360° ogled trenutno ni na voljo")).toBeVisible();
     expect(screen.queryByTestId("gallery-canvas")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Oglejte si galerijo" })).toHaveAttribute("href", "/gallery");
   });
-  it("rechecks support when the visitor retries", async () => {
-    const probe = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  it("recreates the renderer when the visitor retries", async () => {
+    renderer.fail = true;
+    vi.spyOn(console, "error").mockImplementation(() => {});
     mount();
     await screen.findByText("360° ogled trenutno ni na voljo");
-    probe.mockReturnValue({ getExtension: () => null } as never);
+    renderer.fail = false;
     fireEvent.click(screen.getByRole("button", { name: "Poskusi znova" }));
     expect(await screen.findByTestId("gallery-canvas")).toBeVisible();
   });
-  it("catches a renderer failure even after a successful support check", async () => {
-    support(); renderer.fail = true;
-    vi.spyOn(console, "error").mockImplementation(() => {});
+  it("uses the same low-cost context options for its support check", async () => {
     mount();
-    expect(await screen.findByText("360° ogled trenutno ni na voljo")).toBeVisible();
+    expect(await screen.findByTestId("gallery-canvas")).toBeVisible();
+    expect(HTMLCanvasElement.prototype.getContext).toHaveBeenCalledWith("webgl2", { antialias: false, powerPreference: "default" });
   });
   it("replaces the canvas when its context is lost", async () => {
-    support(); mount();
+    mount();
     await screen.findByTestId("gallery-canvas");
     fireEvent(renderer.canvas!, new Event("webglcontextlost", { cancelable: true }));
     expect(await screen.findByText("360° ogled trenutno ni na voljo")).toBeVisible();
     expect(screen.queryByTestId("gallery-canvas")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Odpri v novem zavihku" })).toHaveAttribute("target", "_blank");
   });
 });

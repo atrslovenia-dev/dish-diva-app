@@ -3,12 +3,12 @@ import { Canvas } from "@react-three/fiber";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
-// Probe before mounting Fiber: its Canvas fallback does not catch renderer creation failures.
-export function canCreateWebGLContext(): boolean {
+// Fiber initializes its renderer asynchronously, so detect unavailable WebGL first.
+function canCreateWebGLContext(): boolean {
   const canvas = document.createElement("canvas");
   try {
-    const options = { antialias: false, powerPreference: "default" } as const;
-    const gl = (canvas.getContext("webgl2", options) || canvas.getContext("webgl", options)) as WebGLRenderingContext | WebGL2RenderingContext | null;
+    const gl = (canvas.getContext("webgl2", { antialias: false, powerPreference: "default" })
+      || canvas.getContext("webgl", { antialias: false, powerPreference: "default" })) as WebGLRenderingContext | null;
     if (!gl) return false;
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     return true;
@@ -25,6 +25,7 @@ function GalleryUnavailable({ onRetry }: { onRetry: () => void }) {
         <p className="text-muted-foreground">Brskalnik trenutno ne more prikazati 3D prostora. Poskusite znova ali si oglejte umetnine v galeriji.</p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button onClick={onRetry}>Poskusi znova</Button>
+          <Button variant="outline" asChild><a href="/vr" target="_blank" rel="noopener noreferrer">Odpri v novem zavihku</a></Button>
           <Button variant="outline" asChild><Link to="/gallery">Oglejte si galerijo</Link></Button>
         </div>
         <p className="text-sm text-muted-foreground">Če se težava ponavlja, omogočite strojno pospeševanje v brskalniku ali uporabite drug brskalnik.</p>
@@ -42,6 +43,7 @@ class GalleryErrorBoundary extends Component<{ children: ReactNode; onRetry: () 
 }
 
 export function SafeGalleryCanvas(props: ComponentProps<typeof Canvas>) {
+  const [contextLost, setContextLost] = useState(false);
   const [supported, setSupported] = useState<boolean | null>(null);
   const [attempt, setAttempt] = useState(0);
   const container = useRef<HTMLDivElement>(null);
@@ -52,7 +54,7 @@ export function SafeGalleryCanvas(props: ComponentProps<typeof Canvas>) {
     if (!element) return;
     const onLost = (event: Event) => {
       event.preventDefault();
-      setSupported(false);
+      setContextLost(true);
     };
     // Capture also covers context loss while scene assets are still loading.
     element.addEventListener("webglcontextlost", onLost, true);
@@ -60,13 +62,14 @@ export function SafeGalleryCanvas(props: ComponentProps<typeof Canvas>) {
   }, []);
 
   const retry = () => {
+    setContextLost(false);
     setSupported(null);
     setAttempt((value) => value + 1);
   };
   return (
     <div ref={container} className="h-full w-full">
       {supported === null ? <div role="status" className="flex h-full items-center justify-center text-muted-foreground">Preverjam 360° ogled…</div>
-        : !supported ? <GalleryUnavailable onRetry={retry} />
+        : contextLost || !supported ? <GalleryUnavailable onRetry={retry} />
         : <GalleryErrorBoundary key={attempt} onRetry={retry}><Canvas {...props} /></GalleryErrorBoundary>}
     </div>
   );
