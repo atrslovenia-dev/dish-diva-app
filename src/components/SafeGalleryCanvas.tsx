@@ -70,7 +70,11 @@ export function SafeGalleryCanvas(props: ComponentProps<typeof Canvas>) {
     <div ref={container} className="h-full w-full">
       {supported === null ? <div role="status" className="flex h-full items-center justify-center text-muted-foreground">Preverjam 360° ogled…</div>
         : contextLost || !supported ? <GalleryUnavailable onRetry={retry} />
-        : <GalleryErrorBoundary key={attempt} onRetry={retry}><Canvas {...props} /></GalleryErrorBoundary>}
+        : <GalleryErrorBoundary key={attempt} onRetry={retry}><Canvas {...props} onCreated={(state) => {
+          // Dev-only handle used to re-render the panorama stills when the room changes.
+          if (import.meta.env.DEV) (window as unknown as { __galleryScene?: unknown }).__galleryScene = state;
+          props.onCreated?.(state);
+        }} /></GalleryErrorBoundary>}
     </div>
   );
 }
