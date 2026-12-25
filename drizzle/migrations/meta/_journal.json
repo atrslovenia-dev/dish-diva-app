@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798223145259,
+      "tag": "0000_restrict_selected_storage_reads_to_published_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798223242662,
+      "tag": "0001_check_published_storage_without_private_role_lookups",
+      "breakpoints": true
+    }
+  ]
+}

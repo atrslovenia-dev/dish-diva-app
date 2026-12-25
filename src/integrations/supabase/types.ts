@@ -321,6 +321,10 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      storage_asset_is_published: {
+        Args: { asset_bucket: string; asset_path: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "editor"
