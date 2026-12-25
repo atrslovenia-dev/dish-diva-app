@@ -23,6 +23,7 @@ export type Database = {
           slug: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           created_at?: string
@@ -59,6 +60,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -112,6 +114,7 @@ export type Database = {
           storage_path: string
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           alt_text?: string | null
           caption?: string | null
@@ -157,7 +160,7 @@ export type Database = {
       items: {
         Row: {
           artist_id: string | null
-          attributes: Json
+          attributes: NonNullable<Json>
           auction_current_bid: number | null
           auction_end_at: string | null
           auction_final_price: number | null
@@ -194,9 +197,10 @@ export type Database = {
           width_cm: number | null
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           artist_id?: string | null
-          attributes?: Json
+          attributes?: NonNullable<Json>
           auction_current_bid?: number | null
           auction_end_at?: string | null
           auction_final_price?: number | null
@@ -235,7 +239,7 @@ export type Database = {
         }
         Update: {
           artist_id?: string | null
-          attributes?: Json
+          attributes?: NonNullable<Json>
           auction_current_bid?: number | null
           auction_end_at?: string | null
           auction_final_price?: number | null
@@ -289,6 +293,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
