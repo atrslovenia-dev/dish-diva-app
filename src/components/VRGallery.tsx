@@ -1,5 +1,6 @@
 import { Suspense, useRef, useState, useMemo, useEffect, createContext, useContext } from "react";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
+import { SafeGalleryCanvas } from "@/components/SafeGalleryCanvas";
 import { OrbitControls, Text, Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { Button } from "@/components/ui/button";
@@ -644,13 +645,13 @@ const VRGallery = ({ className = "" }: VRGalleryProps) => {
   return (
     <GalleryConfigContext.Provider value={config}>
       <div ref={containerRef} className={`relative w-full h-full ${className}`}>
-        <Canvas
+        <SafeGalleryCanvas
           dpr={[1, 1.5]}
           frameloop={visible ? "always" : "demand"}
           camera={{ position: [config.mobile ? 1.35 : 1.8, 1.55, config.mobile ? 4.8 : 4.7], fov: config.fov }}
           gl={{
             antialias: true,
-            powerPreference: "high-performance",
+            powerPreference: "default",
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.05,
           }}
@@ -659,7 +660,7 @@ const VRGallery = ({ className = "" }: VRGalleryProps) => {
             <GalleryRoom focusedId={focusedId} setFocusedId={setFocusedId} />
             <CameraRig focusedId={focusedId} />
           </Suspense>
-        </Canvas>
+        </SafeGalleryCanvas>
 
         {/* HUD — accessible info bar, sized per device so it never overlaps or gets too small */}
         <div className="pointer-events-none absolute left-4 right-4 bottom-4 sm:bottom-3 flex justify-center z-10">
