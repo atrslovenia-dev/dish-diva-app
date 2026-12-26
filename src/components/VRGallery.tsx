@@ -5,7 +5,8 @@ import { OrbitControls, Text, Environment, Lightformer } from "@react-three/drei
 import * as THREE from "three";
 import { Button } from "@/components/ui/button";
 import { galleryImages } from "@/data/gallery";
-import { galleryArchitecture, vaultArcHeight, vaultHeight } from "@/lib/gallery-architecture";
+import { vrTextureFor } from "@/data/gallery-vr";
+import { galleryArchitecture, middleArchHeight, vaultArcHeight, vaultHeight } from "@/lib/gallery-architecture";
 
 import akr0086 from "@/assets/gallery/AKR_0086.jpg";
 import akr0137 from "@/assets/gallery/AKR_0137.jpg";
@@ -79,7 +80,7 @@ interface PaintingProps {
 
 
 function Painting({ art, focused, anyFocused, onFocus }: PaintingProps) {
-  const texture = useLoader(THREE.TextureLoader, art.src);
+  const texture = useLoader(THREE.TextureLoader, vrTextureFor(art.src));
   const [hovered, setHovered] = useState(false);
   const groupRef = useRef<THREE.Group>(null);
   const config = useGalleryConfig();
@@ -397,6 +398,23 @@ function GalleryRoom({ focusedId, setFocusedId }: { focusedId: string | null; se
     return new THREE.ShapeGeometry(shape);
   }, []);
 
+  // Transverse arch between the bays: solid plaster from its low underside up into the vault shell.
+  const middleArchGeometry = useMemo(() => {
+    const half = roomWidth / 2;
+    const shape = new THREE.Shape();
+    shape.moveTo(-half, middleArchHeight(-half));
+    for (let i = 1; i <= 64; i++) {
+      const x = -half + roomWidth * i / 64;
+      shape.lineTo(x, middleArchHeight(x));
+    }
+    for (let i = 64; i >= 0; i--) {
+      const x = -half + roomWidth * i / 64;
+      shape.lineTo(x, springY + vaultArcHeight(x, half) + 0.03);
+    }
+    const depth = galleryArchitecture.middleArch.thickness;
+    return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1 }).translate(0, 0, -depth / 2);
+  }, []);
+
   // Continuous tessellation: each lattice cell has one horizontal and one vertical plank.
   const floorTexture = useMemo(() => {
     const canvas = document.createElement("canvas");
@@ -464,6 +482,9 @@ function GalleryRoom({ focusedId, setFocusedId }: { focusedId: string | null; se
       ))}
       <EndWall entrance />
       <EntranceWall />
+      <mesh geometry={middleArchGeometry}>
+        <meshStandardMaterial color={wallColor} roughness={0.95} />
+      </mesh>
       
       {/* End walls include their full lunettes so openings are not filled above springing. */}
 

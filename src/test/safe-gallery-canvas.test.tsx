@@ -18,11 +18,11 @@ const mount = () => {
 };
 
 describe("360° gallery availability", () => {
-  it("shows navigation when the actual renderer cannot create WebGL", async () => {
+  it("shows the panorama and navigation when the actual renderer cannot create WebGL", async () => {
     renderer.fail = true;
     vi.spyOn(console, "error").mockImplementation(() => {});
     mount();
-    expect(await screen.findByText("360° ogled trenutno ni na voljo")).toBeVisible();
+    expect(await screen.findByRole("application", { name: "Panoramski ogled galerije" })).toBeVisible();
     expect(screen.queryByTestId("gallery-canvas")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Oglejte si galerijo" })).toHaveAttribute("href", "/gallery");
   });
@@ -30,9 +30,9 @@ describe("360° gallery availability", () => {
     renderer.fail = true;
     vi.spyOn(console, "error").mockImplementation(() => {});
     mount();
-    await screen.findByText("360° ogled trenutno ni na voljo");
+    await screen.findByRole("application", { name: "Panoramski ogled galerije" });
     renderer.fail = false;
-    fireEvent.click(screen.getByRole("button", { name: "Poskusi znova" }));
+    fireEvent.click(screen.getByRole("button", { name: "Poskusi 3D ogled" }));
     expect(await screen.findByTestId("gallery-canvas")).toBeVisible();
   });
   it("uses the same low-cost context options for its support check", async () => {
@@ -44,8 +44,7 @@ describe("360° gallery availability", () => {
     mount();
     await screen.findByTestId("gallery-canvas");
     fireEvent(renderer.canvas!, new Event("webglcontextlost", { cancelable: true }));
-    expect(await screen.findByText("360° ogled trenutno ni na voljo")).toBeVisible();
+    expect(await screen.findByRole("application", { name: "Panoramski ogled galerije" })).toBeVisible();
     expect(screen.queryByTestId("gallery-canvas")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Odpri v novem zavihku" })).toHaveAttribute("target", "_blank");
   });
 });

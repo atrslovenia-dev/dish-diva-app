@@ -2,6 +2,7 @@ import { Component, useEffect, useRef, useState, type ComponentProps, type React
 import { Canvas } from "@react-three/fiber";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { GalleryPanorama } from "@/components/GalleryPanorama";
 
 // Fiber initializes its renderer asynchronously, so detect unavailable WebGL first.
 function canCreateWebGLContext(): boolean {
@@ -17,18 +18,15 @@ function canCreateWebGLContext(): boolean {
   }
 }
 
+// Without WebGL the visitor still gets the room as a draggable panorama of stills.
 function GalleryUnavailable({ onRetry }: { onRetry: () => void }) {
   return (
-    <div role="status" className="flex h-full w-full items-center justify-center bg-background px-6 pb-24 text-center">
-      <div className="max-w-md space-y-5">
-        <h2 className="font-heading text-3xl text-foreground">360° ogled trenutno ni na voljo</h2>
-        <p className="text-muted-foreground">Brskalnik trenutno ne more prikazati 3D prostora. Poskusite znova ali si oglejte umetnine v galeriji.</p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <Button onClick={onRetry}>Poskusi znova</Button>
-          <Button variant="outline" asChild><a href="/vr" target="_blank" rel="noopener noreferrer">Odpri v novem zavihku</a></Button>
-          <Button variant="outline" asChild><Link to="/gallery">Oglejte si galerijo</Link></Button>
-        </div>
-        <p className="text-sm text-muted-foreground">Če se težava ponavlja, omogočite strojno pospeševanje v brskalniku ali uporabite drug brskalnik.</p>
+    <div className="relative h-full w-full">
+      <GalleryPanorama />
+      <div role="status" className="absolute left-4 top-4 z-10 flex max-w-[calc(100%-5.5rem)] flex-wrap items-center gap-2 rounded-2xl border border-border bg-background/90 px-4 py-2 text-sm text-foreground shadow-md backdrop-blur-md">
+        <span>Poenostavljen 360° ogled · povlecite za razgled</span>
+        <Button size="sm" variant="outline" onClick={onRetry}>Poskusi 3D ogled</Button>
+        <Button size="sm" variant="outline" asChild><Link to="/gallery">Oglejte si galerijo</Link></Button>
       </div>
     </div>
   );

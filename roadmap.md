@@ -6,3 +6,5 @@
 - [x] Ponovno primerjaj galerijo s filmom, popravi oboke in preveri ogled slik ter zoom.
 - [x] Ponovno primerjaj reference, spusti začetek obokov skoraj do polovice sten in preveri zaprte stene ter pravokotni vhod.
 - [x] Prilagodi virtualni prostor na samo dve zaporedni obočni poli in preveri prikaz.
+- [ ] Spusti srednji lok med obokoma precej nižje v prostor.
+- [ ] Pospeši nalaganje Galerije 360° (lažje slike) in dodaj ogled brez 3D podpore.
